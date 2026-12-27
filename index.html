@@ -16,6 +16,8 @@ input[type=text]{width:100%;box-sizing:border-box;padding:12px;font:inherit}
 header{display:flex;gap:12px;align-items:center;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80' fill='none' stroke='%23d9924f' stroke-opacity='.3' stroke-width='2'%3E%3Cpath d='M0 20H40L60 40H120M0 65H70L85 50H120'/%3E%3Ccircle cx='40' cy='20' r='4'/%3E%3Ccircle cx='85' cy='50' r='4'/%3E%3C/svg%3E")}
 h2{font-size:1.1rem}.fig{background:var(--card);border:2px solid var(--copper);border-radius:8px;padding:10px}.fig svg{display:block;width:100%;max-width:320px;margin:auto}
 progress{width:100%;accent-color:var(--copper)}label{border-left:5px solid var(--copper)}
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' fill='none' stroke='%232f8f6b' stroke-opacity='.18' stroke-width='1.5'%3E%3Cpath d='M0 40H60L90 70H200M30 200V140L70 100V0M120 200V150L150 120H200M0 120H20L40 140'/%3E%3Ccircle cx='60' cy='40' r='4'/%3E%3Ccircle cx='150' cy='120' r='4'/%3E%3Ccircle cx='70' cy='100' r='4'/%3E%3C/svg%3E");min-height:100vh}
+main{background:var(--card);margin:16px auto;border-radius:12px;border-top:4px solid var(--board);box-sizing:border-box;width:calc(100% - 24px)}
 </style></head><body>
 <header><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#f0b878" stroke-width="3"><rect x="12" y="12" width="24" height="24" rx="3"/><path d="M18 12V3M30 12V3M18 45V36M30 45V36M12 18H3M12 30H3M45 18H36M45 30H36"/><circle cx="19" cy="19" r="2"/></svg><div><h1>ECE Placement Cracker</h1><div>Electronics Engineering, 2024–27 batch</div></div></header><main id="m"></main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -146,9 +148,8 @@ name=nn;roll=rr;topic=tp.value;Q=topic==='All topics'?ALL:ALL.filter(x=>x[4]===t
 function restart(){i=0;score=0;if(window.firebase)Cloud.start(name,roll,topic,Q.length);show()}
 function show(){
 const [q,o,a,why,,fig]=Q[i];
-m.innerHTML=`<p>Question ${i+1} of ${Q.length} (tick your answer)</p><progress value="${i+1}" max="${Q.length}"></progress><h2>${q}</h2>${fig?`<div class="fig">${fig}</div>`:''}${o.map((t,k)=>`<label><input type="checkbox" value="${k}"> ${t}</label>`).join('')}<p id="f"></p><button id="b">Check answer</button><button id="r">Restart</button>`;
+m.innerHTML=`<p>Question ${i+1} of ${Q.length} (tick your answer)</p><progress value="${i+1}" max="${Q.length}"></progress><h2>${q}</h2>${fig?`<div class="fig">${fig}</div>`:''}${o.map((t,k)=>`<label><input type="checkbox" value="${k}"> ${t}</label>`).join('')}<p id="f"></p><button id="b">Check answer</button>`;
 const b=document.getElementById('b');let done=false;
-document.getElementById('r').onclick=restart;
 b.onclick=()=>{
 if(done){i++;return i<Q.length?show():end()}
 const boxes=[...m.querySelectorAll('input')];
