@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECE Placement Cracker</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b4f3c">
+<style>
+:root{--bg:#eef3f0;--card:#fff;--ink:#14241e;--board:#0b4f3c;--copper:#a85a24;--ok:#d7f0df;--no:#f8dcd8}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1915;--card:#172720;--ink:#e4efe9;--copper:#e59a5f;--ok:#1e4a30;--no:#55261f;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--board);color:#fff;padding:16px;border-bottom:4px solid var(--copper)}
+h1{margin:0;font-size:1.3rem}main{max-width:560px;margin:auto;padding:16px}
+label{display:block;background:var(--card);padding:12px;margin:8px 0;border-radius:6px;border:1px solid #8884}
+label.ok{background:var(--ok)}label.no{background:var(--no)}
+button{background:var(--board);color:#fff;border:0;border-radius:6px;padding:12px 18px;margin:8px 8px 0 0;font:inherit}
+input[type=text]{width:100%;box-sizing:border-box;padding:12px;font:inherit}
+</style></head><body>
+<header><h1>ECE Placement Cracker</h1><div>Electronics Engineering, 2024–27 batch</div></header><main id="m"></main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="sync.js"></script>
+<script>
+// [question, [options], [correct option numbers from 0], explanation, topic]
+const ALL=[["Majority carriers in N-type silicon are",["Positive ions","Electrons","Protons","Holes"],[1],"Answer: Electrons","Basic Electronics"],
+["A pentavalent dopant is",["Gallium","Boron","Phosphorus","Aluminium"],[2],"Answer: Phosphorus","Basic Electronics"],
+["Band gap of silicon at room temperature is about",["1.1 eV","3.4 eV","0.1 eV","5.5 eV"],[0],"Answer: 1.1 eV","Basic Electronics"],
+["Unit of capacitance is",["Siemens","Weber","Farad","Henry"],[2],"Answer: Farad","Basic Electronics"],
+["An inductor opposes a sudden change in",["Charge","Temperature","Resistance","Current"],[3],"Answer: Current","Basic Electronics"],
+["Resistor colour code brown-black-red means",["12 Ω","100 Ω","10 kΩ","1 kΩ"],[3],"Answer: 1 kΩ","Basic Electronics"],
+["Conductivity of an intrinsic semiconductor, as temperature rises,",["Decreases","Increases","Becomes zero","Stays fixed"],[1],"Answer: Increases","Basic Electronics"],
+["Two 10 Ω resistors in parallel give",["10 Ω","100 Ω","20 Ω","5 Ω"],[3],"Answer: 5 Ω","Basic Electronics"],
+["Kirchhoff's current law is based on conservation of",["Energy","Momentum","Mass","Charge"],[3],"Answer: Charge","Basic Electronics"],
+["Kirchhoff's voltage law is based on conservation of",["Charge","Energy","Momentum","Power factor"],[1],"Answer: Energy","Basic Electronics"],
+["Knee voltage of a germanium diode is about",["0.7 V","0.3 V","1.1 V","2 V"],[1],"Answer: 0.3 V","Diodes"],
+["An LED emits light when it is",["Forward biased","Unbiased","In breakdown","Reverse biased"],[0],"Answer: Forward biased","Diodes"],
+["A photodiode is normally operated in",["Saturation","Reverse bias","Zero current only","Forward bias"],[1],"Answer: Reverse bias","Diodes"],
+["A varactor diode behaves as a voltage-controlled",["Capacitor","Inductor","Switch","Resistor"],[0],"Answer: Capacitor","Diodes"],
+["A Schottky diode is known for",["Light emission","Negative resistance","High forward drop","Fast switching"],[3],"Answer: Fast switching","Diodes"],
+["A tunnel diode shows",["Negative resistance","Light amplification","Infinite resistance","Zero capacitance"],[0],"Answer: Negative resistance","Diodes"],
+["Reverse bias makes the depletion layer",["Conductive","Narrower","Disappear","Wider"],[3],"Answer: Wider","Diodes"],
+["A bridge rectifier uses how many diodes?",["1","4","2","3"],[1],"Answer: 4","Diodes"],
+["PIV of each diode in a bridge rectifier is about",["Vm","4Vm","2Vm","Vm/2"],[0],"Answer: Vm","Diodes"],
+["A clipper circuit is used to",["Add a DC level","Remove part of a waveform","Multiply frequency","Amplify power"],[1],"Answer: Remove part of a waveform","Diodes"],
+["A BJT has how many PN junctions?",["3","1","2","4"],[2],"Answer: 2","Transistors"],
+["In active region, a BJT's junctions are biased",["Both forward","BE forward, BC reverse","Both reverse","BE reverse, BC forward"],[1],"Answer: BE forward, BC reverse","Transistors"],
+["The most heavily doped region of a BJT is the",["Emitter","Base","Substrate","Collector"],[0],"Answer: Emitter","Transistors"],
+["If β = 100 and IB = 20 µA, IC is",["20 mA","5 µA","0.2 mA","2 mA"],[3],"Answer: 2 mA","Transistors"],
+["Relation between α and β is",["α = β/(1+β)","α = 1/β","α = β(1+β)","α = 1+β"],[0],"Answer: α = β/(1+β)","Transistors"],
+["An emitter follower has a voltage gain of about",["0","1","10","100"],[1],"Answer: 1","Transistors"],
+["The CE amplifier gives a phase shift of",["90°","0°","180°","360°"],[2],"Answer: 180°","Transistors"],
+["A FET is a",["Bipolar device","Unipolar device","Passive device","Vacuum device"],[1],"Answer: Unipolar device","Transistors"],
+["An enhancement MOSFET at zero gate voltage is",["Saturated","Off","In breakdown","Fully on"],[1],"Answer: Off","Transistors"],
+["A Darlington pair mainly gives high",["Bandwidth","Noise","Output resistance","Current gain"],[3],"Answer: Current gain","Transistors"],
+["CMRR of an ideal op-amp is",["Infinite","Zero","One","100"],[0],"Answer: Infinite","Op-Amps"],
+["Output impedance of an ideal op-amp is",["Zero","1 MΩ","Infinite","1 kΩ"],[0],"Answer: Zero","Op-Amps"],
+["Inverting amplifier with Rf = 10 kΩ and Rin = 1 kΩ has gain",["11","-11","10","-10"],[3],"Answer: -10","Op-Amps"],
+["Non-inverting amplifier with Rf = 9 kΩ and R1 = 1 kΩ has gain",["-9","10","8","9"],[1],"Answer: 10","Op-Amps"],
+["Slew rate is measured in",["Hz/V","V/µs","V/A","dB"],[1],"Answer: V/µs","Op-Amps"],
+["A comparator with hysteresis is called a",["Schmitt trigger","Buffer","Integrator","Differentiator"],[0],"Answer: Schmitt trigger","Op-Amps"],
+["An op-amp integrator's feedback element is a",["Inductor","Capacitor","Resistor","Diode"],[1],"Answer: Capacitor","Op-Amps"],
+["A voltage follower has a gain of",["Infinity","1","0","2"],[1],"Answer: 1","Op-Amps"],
+["The IC 741 is a",["Counter","General purpose op-amp","Voltage regulator","Timer"],[1],"Answer: General purpose op-amp","Op-Amps"],
+["An instrumentation amplifier is prized for high",["Distortion","Output impedance","CMRR","Offset"],[2],"Answer: CMRR","Op-Amps"],
+["Binary of decimal 13 is",["1011","1001","1110","1101"],[3],"Answer: 1101","Digital Electronics"],
+["Hexadecimal of binary 11111111 is",["F0","EE","0F","FF"],[3],"Answer: FF","Digital Electronics"],
+["2's complement of 0101 is",["0110","1101","1010","1011"],[3],"Answer: 1011","Digital Electronics"],
+["A XOR gate gives 1 when its two inputs",["Are equal","Are both 1","Differ","Are both 0"],[2],"Answer: Differ","Digital Electronics"],
+["A half adder has how many outputs?",["4","2","1","3"],[1],"Answer: 2","Digital Electronics"],
+["An 8:1 multiplexer needs how many select lines?",["4","8","3","2"],[2],"Answer: 3","Digital Electronics"],
+["A D flip-flop is mainly used to",["Store one bit","Generate sine waves","Decode addresses","Add numbers"],[0],"Answer: Store one bit","Digital Electronics"],
+["A 4-bit ring counter has how many states?",["4","2","8","16"],[0],"Answer: 4","Digital Electronics"],
+["A 4-bit Johnson counter has how many states?",["16","8","4","2"],[1],"Answer: 8","Digital Electronics"],
+["The fastest of these logic families is",["RTL","CMOS 4000","TTL","ECL"],[3],"Answer: ECL","Digital Electronics"],
+["Bandwidth of an AM signal with message frequency fm is",["fm/2","2fm","fm","4fm"],[1],"Answer: 2fm","Communication"],
+["Carson's rule gives FM bandwidth as",["Δf/fm","Δf + fm","2(Δf + fm)","2Δf·fm"],[2],"Answer: 2(Δf + fm)","Communication"],
+["Standard IF of an AM broadcast receiver is",["455 kHz","1 MHz","100 kHz","10.7 MHz"],[0],"Answer: 455 kHz","Communication"],
+["Standard IF of an FM broadcast receiver is",["455 kHz","88 MHz","1 MHz","10.7 MHz"],[3],"Answer: 10.7 MHz","Communication"],
+["Quantisation noise appears in",["AM","FM","PCM","PPM"],[2],"Answer: PCM","Communication"],
+["In BPSK, the bits change the carrier's",["Phase","DC level","Polarisation","Amplitude"],[0],"Answer: Phase","Communication"],
+["Shannon capacity depends on bandwidth and",["SNR","Cable colour","Modulator cost","Voltage"],[0],"Answer: SNR","Communication"],
+["Aliasing is caused by",["High gain","Undersampling","Low noise","Oversampling"],[1],"Answer: Undersampling","Communication"],
+["Pre-emphasis in FM boosts",["High audio frequencies","Low audio frequencies","The carrier amplitude","DC"],[0],"Answer: High audio frequencies","Communication"],
+["Sharing a channel by time slots is",["WDM","FDM","TDM","CDM"],[2],"Answer: TDM","Communication"],
+["The 8051 is a microcontroller of",["32 bits","16 bits","8 bits","4 bits"],[2],"Answer: 8 bits","Microcontrollers"],
+["The ATmega328P is used in the",["Raspberry Pi 4","STM32 Blue Pill","Arduino Uno","ESP32 DevKit"],[2],"Answer: Arduino Uno","Microcontrollers"],
+["The ESP32 has built-in",["GPS receiver","Wi-Fi and Bluetooth","Ethernet connector only","GSM modem"],[1],"Answer: Wi-Fi and Bluetooth","Microcontrollers"],
+["A watchdog timer is used to",["Reset a hung system","Measure voltage","Store programs","Drive displays"],[0],"Answer: Reset a hung system","Microcontrollers"],
+["Program memory in most microcontrollers is",["Cache only","Registers","Flash","SRAM"],[2],"Answer: Flash","Microcontrollers"],
+["An ADC with 10 bits has how many levels?",["1024","512","100","10"],[0],"Answer: 1024","Microcontrollers"],
+["On Arduino Uno, analogWrite() produces",["Serial data","PWM","A sine wave","A true analog voltage"],[1],"Answer: PWM","Microcontrollers"],
+["The program counter holds the",["Stack data","Result of the ALU","Address of the next instruction","Interrupt count"],[2],"Answer: Address of the next instruction","Microcontrollers"],
+["A stack works on the principle of",["Random order","FIFO","Priority only","LIFO"],[3],"Answer: LIFO","Microcontrollers"],
+["Volatile memory among these is",["Flash","SRAM","EEPROM","ROM"],[1],"Answer: SRAM","Microcontrollers"],
+["Laplace transform of a unit step is",["1/s","s","1","1/s²"],[0],"Answer: 1/s","Signals and Control"],
+["Fourier transform of an impulse is",["Zero","A sine wave","An impulse","A constant"],[3],"Answer: A constant","Signals and Control"],
+["An LTI system is fully described by its",["Colour","Initial voltage only","Impulse response","Power supply"],[2],"Answer: Impulse response","Signals and Control"],
+["A continuous causal system is stable if all poles are in the",["Origin","Left half of s-plane","Positive real axis","Right half of s-plane"],[1],"Answer: Left half of s-plane","Signals and Control"],
+["A discrete causal system is stable if poles are",["At z = 2","Inside the unit circle","Outside the unit circle","At infinity"],[1],"Answer: Inside the unit circle","Signals and Control"],
+["Negative feedback generally",["Raises gain","Reduces gain and improves stability","Increases distortion","Causes oscillation always"],[1],"Answer: Reduces gain and improves stability","Signals and Control"],
+["The I term in a PID controller removes",["Steady-state error","All noise","Sensor delay","Overshoot completely"],[0],"Answer: Steady-state error","Signals and Control"],
+["The -3 dB point is also called the",["Double-power point","Half-power point","Zero-gain point","Resonance only"],[1],"Answer: Half-power point","Signals and Control"],
+["An FIR filter can have exactly",["Infinite impulse response","Negative order","Analog poles","Linear phase"],[3],"Answer: Linear phase","Signals and Control"],
+["Gain of 20 dB equals a voltage ratio of",["20","100","2","10"],[3],"Answer: 10","Signals and Control"],
+["An SCR has how many terminals?",["5","3","4","2"],[1],"Answer: 3","Power Electronics"],
+["A TRIAC can conduct in",["Both directions","Reverse only","One direction only","Neither direction"],[0],"Answer: Both directions","Power Electronics"],
+["An SCR turns off when anode current falls below",["Holding current","Surge current","Gate current","Peak current"],[0],"Answer: Holding current","Power Electronics"],
+["A DIAC is mainly used to",["Amplify audio","Store charge","Regulate DC","Trigger a TRIAC"],[3],"Answer: Trigger a TRIAC","Power Electronics"],
+["An inverter converts",["AC to DC","DC to DC","DC to AC","AC to AC"],[2],"Answer: DC to AC","Power Electronics"],
+["A buck converter output is",["AC","Higher than input","Lower than input","Always negative"],[2],"Answer: Lower than input","Power Electronics"],
+["A boost converter output is",["Zero","AC","Lower than input","Higher than input"],[3],"Answer: Higher than input","Power Electronics"],
+["The 7805 regulator gives",["+12 V","+5 V","+8 V","-5 V"],[1],"Answer: +5 V","Power Electronics"],
+["An IGBT combines MOSFET gate drive with",["Diode light output","SCR latching by design","BJT conduction","Zener regulation"],[2],"Answer: BJT conduction","Power Electronics"],
+["A freewheeling diode is connected across",["Antennas","Crystals","Batteries only","Inductive loads"],[3],"Answer: Inductive loads","Power Electronics"],
+["An ammeter is connected in",["Parallel","Series","Across the supply","Either way"],[1],"Answer: Series","Measurements and Instruments"],
+["An ideal voltmeter has resistance",["1 Ω","Infinite","Zero","100 Ω"],[1],"Answer: Infinite","Measurements and Instruments"],
+["A CRO mainly displays voltage against",["Temperature","Charge","Resistance","Time"],[3],"Answer: Time","Measurements and Instruments"],
+["A Wheatstone bridge measures",["Light","Frequency","Flux","Resistance"],[3],"Answer: Resistance","Measurements and Instruments"],
+["A Schering bridge measures",["Low resistance","Current","Power","Capacitance"],[3],"Answer: Capacitance","Measurements and Instruments"],
+["An LVDT measures",["Displacement","pH","Light","Humidity"],[0],"Answer: Displacement","Measurements and Instruments"],
+["A thermocouple works on the",["Piezoelectric effect","Doppler effect","Seebeck effect","Hall effect"],[2],"Answer: Seebeck effect","Measurements and Instruments"],
+["A strain gauge changes its",["Magnetic polarity","Resistance","Frequency of light","Colour"],[1],"Answer: Resistance","Measurements and Instruments"],
+["A sensor for magnetic fields is the",["Load cell","Hall sensor","Thermistor","LDR"],[1],"Answer: Hall sensor","Measurements and Instruments"],
+["An NTC thermistor's resistance, as temperature rises,",["Decreases","Stays fixed","Increases","Becomes negative"],[0],"Answer: Decreases","Measurements and Instruments"]];
+let Q=ALL;
+const m=document.getElementById('m');
+let name='',roll='',topic='All topics',i=0,score=0,hist=[];
+try{name=localStorage.getItem('name')||'';roll=localStorage.getItem('roll')||'';hist=JSON.parse(localStorage.getItem('hist'))||[]}catch(e){}
+function save(){try{localStorage.setItem('name',name);localStorage.setItem('roll',roll);localStorage.setItem('hist',JSON.stringify(hist))}catch(e){}}
+function home(){
+m.innerHTML=`<h2>Student login</h2><p>Name</p><input type="text" id="n" maxlength="40"><p>Roll number</p><input type="text" id="ro" maxlength="20"><p>Topic</p><select id="tp" style="width:100%;padding:12px;font:inherit"></select><p id="er" role="alert"></p><button id="s">Start quiz</button><h2>Class leaderboard (most correct answers)</h2><ol id="lb"><li>Waiting for scores</li></ol><h2>Your past scores</h2><div id="h"></div><button id="c">Delete my data</button>`;
+const n=document.getElementById('n');n.value=name;
+const ro=document.getElementById('ro'),tp=document.getElementById('tp');ro.value=roll;
+['All topics',...new Set(ALL.map(x=>x[4]))].forEach(t=>tp.add(new Option(t)));tp.value=topic;
+document.getElementById('h').textContent=hist.length?hist.slice(-5).reverse().join(' | '):'No attempts yet. Start your first quiz.';
+Cloud.board(r=>{const l=document.getElementById('lb');if(!l||!r.length)return;l.textContent='';r.forEach(x=>{const li=document.createElement('li');li.textContent=`${x.name}: ${x.score}/${x.total} (${x.topic})`;l.append(li)})});
+document.getElementById('s').onclick=()=>{
+const nn=n.value.trim(),rr=ro.value.trim();
+if(!nn||!rr){document.getElementById('er').textContent='Enter your name and roll number.';return}
+if(roll&&rr!==roll)hist=[];
+name=nn;roll=rr;topic=tp.value;Q=topic==='All topics'?ALL:ALL.filter(x=>x[4]===topic);save();restart()};
+document.getElementById('c').onclick=()=>{Cloud.remove();name='';roll='';hist=[];save();home()};
+}
+function restart(){i=0;score=0;if(window.firebase)Cloud.start(name,roll,topic,Q.length);show()}
+function show(){
+const [q,o,a,why]=Q[i];
+m.innerHTML=`<p>Question ${i+1} of ${Q.length} (tick your answer)</p><h2>${q}</h2>${o.map((t,k)=>`<label><input type="checkbox" value="${k}"> ${t}</label>`).join('')}<p id="f"></p><button id="b">Check answer</button><button id="r">Restart</button>`;
+const b=document.getElementById('b');let done=false;
+document.getElementById('r').onclick=restart;
+b.onclick=()=>{
+if(done){i++;return i<Q.length?show():end()}
+const boxes=[...m.querySelectorAll('input')];
+const pick=boxes.filter(x=>x.checked).map(x=>+x.value);
+if(!pick.length){document.getElementById('f').textContent='Tick at least one box.';return}
+const right=pick.join()===a.join();if(right)score++;Cloud.progress(i+1,score);
+boxes.forEach((x,k)=>{x.disabled=true;if(a.includes(k))x.parentNode.className='ok';else if(x.checked)x.parentNode.className='no'});
+document.getElementById('f').textContent=(right?'Correct. ':'Not correct. ')+why;
+done=true;b.textContent=i+1<Q.length?'Next question':'See my score';
+};
+}
+function end(){
+Cloud.finish(score,Q.length,topic);
+hist.push(`${score}/${Q.length} on ${new Date().toLocaleDateString()}`);save();
+m.innerHTML=`<h2 id="t"></h2><button id="r">Restart quiz</button><button id="h">Home</button>`;
+document.getElementById('t').textContent=`${name} (Roll no. ${roll}), you scored ${score} of ${Q.length}`;
+document.getElementById('r').onclick=restart;document.getElementById('h').onclick=home;
+}
+home();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

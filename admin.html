@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz admin</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui;margin:16px}input,button{font:inherit;padding:10px;margin:4px 0}table{border-collapse:collapse;width:100%}td,th{border:1px solid #8886;padding:6px;text-align:left}div.w{overflow-x:auto}</style></head><body>
+<h1>Class live scores</h1>
+<div id="login"><input id="e" type="email" placeholder="Admin email"> <input id="p" type="password" placeholder="Password"> <button id="go">Log in</button></div>
+<p id="msg" role="alert"></p>
+<div id="dash" hidden><h2 id="sum"></h2><div class="w"><table><thead><tr><th>Roll no.</th><th>Name</th><th>Online</th><th>Topic</th><th>Answered</th><th>Score</th><th>Finished quizzes</th></tr></thead><tbody id="t"></tbody></table></div><button id="out">Log out</button></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const app=firebase.initializeApp(firebaseConfig,'admin'),auth=app.auth(),ref=app.database().ref('students');
+$('go').onclick=()=>auth.signInWithEmailAndPassword($('e').value.trim(),$('p').value).catch(x=>$('msg').textContent=x.message);
+$('out').onclick=()=>auth.signOut();
+auth.onAuthStateChanged(u=>{
+ref.off();$('login').hidden=!!u;$('dash').hidden=!u;$('t').textContent='';$('sum').textContent='';
+if(!u)return;
+ref.on('value',s=>{
+$('msg').textContent='';
+const all=Object.values(s.val()||{}).filter(x=>x.roll).sort((a,b)=>String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true}));
+const count=f=>new Set(all.filter(f).map(x=>x.roll.toUpperCase())).size;
+$('sum').textContent=`Logged in: ${count(x=>true)} | Participated: ${count(x=>x.done>0||x.attempts>0)} | Online now: ${count(x=>x.online)}`;
+$('t').textContent='';
+all.forEach(x=>{const tr=$('t').insertRow();[x.roll,x.name,x.online?'Yes':'No',x.topic,`${x.done}/${x.total}`,x.score,x.attempts||0].forEach(v=>tr.insertCell().textContent=v)});
+},x=>$('msg').textContent='This account is not allowed to see scores. Check the email in your database rules.');
+});
+</script></body></html>
