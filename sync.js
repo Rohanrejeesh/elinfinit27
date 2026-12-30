@@ -28,11 +28,12 @@ return{
  progress(done,score){run(()=>me().update({done,score,at:firebase.database.ServerValue.TIMESTAMP}))},
  finish(score,total,topic){run(async()=>{
   await me().child('attempts').transaction(n=>(n||0)+1);
-  await db.ref('board/'+uid).transaction(b=>!b||score>b.score?{name:who,score,total,topic}:b);
+  const key=topic.replace(/[.#$\[\]\/]/g,' ');
+  await db.ref('board/'+uid+'/'+key).transaction(b=>!b||score>b.score?{name:who,score,total,topic}:b);
  })},
  board(cb){show=cb;if(rows)cb(rows);signIn().then(()=>{
   if(listening)return;listening=true;
-  db.ref('board').on('value',s=>{rows=Object.values(s.val()||{}).sort((a,b)=>b.score-a.score).slice(0,10);show(rows)},e=>{listening=false;warn(e)});
+  db.ref('board').on('value',s=>{rows=Object.values(s.val()||{}).flatMap(u=>[u,...Object.values(u)]).filter(x=>x&&typeof x==='object'&&x.topic);show(rows)},e=>{listening=false;warn(e)});
  }).catch(warn)},
  remove(){run(async()=>{await me().remove();await db.ref('board/'+uid).remove()})}
 };

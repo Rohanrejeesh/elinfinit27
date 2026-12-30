@@ -146,12 +146,17 @@ let name='',roll='',topic='All topics',i=0,score=0,hist=[];
 try{name=localStorage.getItem('name')||'';roll=localStorage.getItem('roll')||'';hist=JSON.parse(localStorage.getItem('hist'))||[]}catch(e){}
 function save(){try{localStorage.setItem('name',name);localStorage.setItem('roll',roll);localStorage.setItem('hist',JSON.stringify(hist))}catch(e){}}
 function home(){
-m.innerHTML=`<h2>Student login</h2><p>Name</p><input type="text" id="n" maxlength="40"><p>Roll number</p><input type="text" id="ro" maxlength="20"><p>Question set</p><select id="tp" style="width:100%;padding:12px;font:inherit"></select><p id="er" role="alert"></p><button id="s">Start quiz</button><h2>Class leaderboard (most correct answers)</h2><ol id="lb"><li>Waiting for scores</li></ol><h2>Your past scores</h2><div id="h"></div>`;
+m.innerHTML=`<h2>Student login</h2><p>Name</p><input type="text" id="n" maxlength="40"><p>Roll number</p><input type="text" id="ro" maxlength="20"><p>Question set</p><select id="tp" style="width:100%;padding:12px;font:inherit"></select><p id="er" role="alert"></p><button id="s">Start quiz</button><h2>Top 10 by topic</h2><select id="lt" aria-label="Leaderboard topic" style="width:100%;padding:12px;font:inherit"></select><ol id="lb"></ol><h2>Your past scores</h2><div id="h"></div>`;
 const n=document.getElementById('n');n.value=name;
 const ro=document.getElementById('ro'),tp=document.getElementById('tp');ro.value=roll;
 NAMES.forEach(t=>tp.add(new Option(t)));tp.value=SETS[topic]?topic:NAMES[0];
 document.getElementById('h').textContent=hist.length?hist.slice(-5).reverse().join(' | '):'No attempts yet. Start your first quiz.';
-Cloud.board(r=>{const l=document.getElementById('lb');if(!l||!r.length)return;l.textContent='';r.forEach(x=>{const li=document.createElement('li');li.textContent=`${x.name}: ${x.score}/${x.total} (${x.topic})`;l.append(li)})});
+const lt=document.getElementById('lt');let all=[];
+NAMES.forEach(t=>lt.add(new Option(t)));lt.value=topic&&SETS[topic]?topic:NAMES[0];
+const draw=()=>{const l=document.getElementById('lb');if(!l)return;l.textContent='';
+const best={};all.filter(x=>x.topic===lt.value).sort((a,b)=>b.score-a.score).slice(0,10).forEach(x=>{const li=document.createElement('li');li.textContent=`${x.name}: ${x.score}/${x.total}`;l.append(li)});
+if(!l.children.length)l.textContent='No scores for this topic yet.'};
+lt.onchange=draw;draw();Cloud.board(r=>{all=r;draw()});
 document.getElementById('s').onclick=()=>{
 const nn=n.value.trim(),rr=ro.value.trim();
 if(!nn||!rr){document.getElementById('er').textContent='Enter your name and roll number.';return}
